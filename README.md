@@ -6,10 +6,10 @@ Point the camera at a page and get a clean, straight, shadow-free PDF in seconds
 > Computer Vision semester project, PAF-IAST.
 
 <p align="center">
-  <img src="docs/screenshots/camera.png" width="24%" alt="Live page detection"/>
-  <img src="docs/screenshots/review.png" width="24%" alt="Review and looks"/>
-  <img src="docs/screenshots/crop.png" width="24%" alt="Manual crop"/>
-  <img src="docs/screenshots/before_after.png" width="24%" alt="Before and after"/>
+  <img src="docs/screenshots/camera.jpeg" width="24%" alt="Live page detection"/>
+  <img src="docs/screenshots/review.jpeg" width="24%" alt="Review and looks"/>
+  <img src="docs/screenshots/crop.jpeg" width="24%" alt="Manual crop"/>
+  <img src="docs/screenshots/before_after.jpeg" width="24%" alt="Before and after"/>
 </p>
 
 ## The problem
