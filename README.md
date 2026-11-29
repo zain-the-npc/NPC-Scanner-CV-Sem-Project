@@ -1,38 +1,70 @@
-# NPC Scanner
+<h1 align="center">NPC Scanner</h1>
+<p align="center"><b>Point. Scan. Done.</b></p>
+<p align="center">An offline, on-device document scanner for Android, built on classical computer vision.</p>
 
-**An offline Android document scanner built with classical computer vision.**
-Point the camera at a page and get a clean, straight, shadow-free PDF in seconds, with optional English + Urdu OCR. No watermark, no account, no internet.
+---
 
-> Computer Vision semester project, PAF-IAST.
+For my **Computer Vision semester project** I wanted to solve a problem I actually have. I scan notes and papers all the time, and CamScanner kept getting in my way: cluttered menus, paid features, watermarks, and slow sharing. So I built my own. **I use it every day now.**
 
-<p align="center">
-  <img src="docs/screenshots/camera.jpeg" width="24%" alt="Live page detection"/>
-  <img src="docs/screenshots/review.jpeg" width="24%" alt="Review and looks"/>
-  <img src="docs/screenshots/crop.jpeg" width="24%" alt="Manual crop"/>
-  <img src="docs/screenshots/before_after.jpeg" width="24%" alt="Before and after"/>
-</p>
+**What it does:** segments the page in real time, rectifies it with a homography, corrects uneven illumination, removes salt-and-pepper noise, and exports a clean PDF. Optional on-device OCR makes the PDF searchable. **Free. No watermark. No cloud.**
 
-## The problem
+<br>
 
-Students and office workers constantly need to turn paper into clean PDFs. The most popular tool, CamScanner, did not work well for me: it is cluttered and hard to navigate, its useful features need a paid plan, the free version adds watermarks, sharing a PDF takes too many steps, and the scans often look dim, noisy, or unfocused.
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/screenshots/camera.png" width="190"><br><sub><b>Live detection</b></sub></td>
+    <td align="center"><img src="docs/screenshots/review.png" width="190"><br><sub><b>Review and looks</b></sub></td>
+    <td align="center"><img src="docs/screenshots/crop.png" width="190"><br><sub><b>Manual crop</b></sub></td>
+    <td align="center"><img src="docs/screenshots/saved.png" width="190"><br><sub><b>Saved</b></sub></td>
+  </tr>
+</table>
 
-I wanted something simple, free, and private: open the app, point at a page, get a clean PDF.
+## Before and after
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/screenshots/before.png" width="300"><br><sub><b>Photo: tilted, shadowed, cluttered desk</b></sub></td>
+    <td align="center"><img src="docs/screenshots/after.png" width="300"><br><sub><b>NPC Scanner output</b></sub></td>
+  </tr>
+</table>
+
+## NPC Scanner vs CamScanner
+
+NPC Scanner does **one job**. That focus is the whole point.
+
+| | **NPC Scanner** | CamScanner (free version, in my experience) |
+|---|---|---|
+| Price | Free, no tiers | Key features behind a paid plan |
+| Watermark | Never | Added to free exports |
+| Ads and upgrade prompts | None | Present |
+| Steps to a PDF | Scan, Save. The share sheet opens by itself | More taps and menus |
+| Focus | One job, done well | All-in-one suite with many tools |
+| Page detection | Live outline, steady across frames, snapped to the real paper edge, book-fold mode | Auto crop |
+| Shadows and noise | Illumination normalisation and median denoise tuned for text pages | Often dim or grey in my use |
+| Output looks | Magic (colour), Gray, B&W | Several filters |
+| OCR | Optional, **on-device**, English + Urdu | Many languages |
+| Privacy | Nothing leaves the phone, no network permission requested | Cloud-based features |
+| Source code | Open | Closed |
+| Editing, e-signature, cloud sync | No | Yes |
+| Platforms | Android | Android, iOS, web |
+
+*Based on my own use of the free version. CamScanner's plans change, so check them yourself.*
+
+**Where CamScanner is better:** a bigger toolbox (editing, signing, sync), more OCR languages, and iOS. NPC Scanner gives those up for speed, simplicity, and clean results.
 
 ## Features
 
-- **Live page detection** with a steady on-screen outline (box is smoothed across frames)
-- **Book mode:** finds the fold of an open book and scans one page, or both
-- **Auto crop + perspective fix**, with the edges snapped to the real paper edge
-- **Auto straighten** (deskew) for tilted text
-- **Clean-up:** shadow removal, salt-and-pepper noise removal, brightening, light sharpening
+- **Live page detection** with a steady outline (temporal smoothing across frames)
+- **Book mode:** finds the fold of an open book, scans one page or both
+- **Auto crop and perspective correction**, edges snapped to the paper edge
+- **Auto deskew** of tilted text
+- **Clean-up:** shadow removal, salt-and-pepper denoising, brightening, light sharpening
 - **Three looks:** Magic (white paper, real ink colours), Gray, B&W
-- **Multi-page scans**, swipe review, delete, add more pages
-- **Manual crop** with 4 draggable corners, and rotate
-- **Flash** toggle for dark rooms
-- **Optional OCR** (English, Urdu, or both) that makes the PDF text searchable
-- **Small PDFs:** every page is capped and sized to A4, saved as `NPC_Scan_<date>.pdf` in `Downloads/NPC Scanner`
-- **One-tap share**
-- Everything runs **on the phone, offline**
+- **Multi-page scans:** swipe review, add, delete, rotate
+- **Manual crop** with 4 draggable corners
+- **Flash** toggle
+- **Optional OCR** (English, Urdu, or both) for searchable PDFs, or **Extract text** after saving
+- **Small PDFs:** pages capped and sized to A4, saved to `Downloads/NPC Scanner`, one-tap share
 
 ## How it works
 
@@ -40,64 +72,31 @@ I wanted something simple, free, and private: open the app, point at a page, get
 camera frame
    |
    v
-find page ──> several brightness/colour masks -> candidate quadrilaterals
-              -> score each (area, angles, edge support, position) -> pick best
-              -> snap each side to the real edge (robust line fit)
-              -> smooth over frames (BoxTracker)
+page segmentation: HSV + Otsu masks -> candidate quadrilaterals
+                   -> score (area, angles, edge support, position)
+                   -> snap each side to the paper edge (robust Huber line fit)
+                   -> temporal smoothing across frames
    |
    v
-perspective warp (homography) ──> deskew ──> trim border
+homography rectification -> projection-profile deskew -> border trim
    |
    v
-clean-up: divide by estimated paper colour (removes shadows)
-          -> median filter (pepper noise) -> levels / gamma -> unsharp mask
+illumination normalisation (divide by estimated paper colour)
+   -> median denoise -> levels / gamma -> unsharp mask
    |
    v
-OCR copy (hidden, gray, letters scaled to ~24 px) ──> Tesseract ──> words + boxes
+OCR copy (gray, glyph height scaled to ~24 px) -> Tesseract LSTM -> words + boxes
    |
    v
-PDF: page image + invisible text layer ──> Downloads/NPC Scanner ──> share
+PDF: page image + invisible text layer -> Downloads/NPC Scanner -> share sheet
 ```
-
-### Computer Vision concepts used
-
-| Concept | Where |
-|---|---|
-| Colour spaces (RGB, HSV, gray) | page masks, magic look |
-| Thresholding (Otsu, adaptive) | page detection, deskew |
-| Edge detection (Canny) | page detection |
-| Morphology (open, close, dilate) | clean masks, background estimate |
-| Contours, convex hull, polygon approximation | quadrilateral candidates |
-| Line fitting (Huber) | snapping box to edges |
-| Homography / perspective warp | flatten the page |
-| Projection profile | deskew, book-fold finder |
-| Point operations: log, gamma (power-law), levels | brighten, contrast |
-| Spatial filtering: median, Gaussian, sharpening kernel | noise, blur, unsharp |
-| Connected components | letter size estimate for OCR |
-| Histogram | contrast stretching |
-
-## Results
-
-A Python prototype of the same pipeline was tested on **24 synthetic phone photos** (fake printed Urdu pages with known text, tilted, shadowed, blurred, on different desks). Score = **character error rate (CER)**, lower is better. Baseline = the raw photo straight into Tesseract.
-
-| Text style | Photos | Baseline | This pipeline |
-|---|---|---|---|
-| Naskh, easy | 6 | 8% | **0%** |
-| Naskh, hard | 6 | 81% | **1%** |
-| Nastaliq, easy | 6 | 41% | 52% |
-| Nastaliq, hard | 6 | 62% | 61% |
-
-Page detection found the page in 24 / 24 photos.
-
-**Honest notes:**
-- These are computer-made pages, cleaner than real paper. Real accuracy is lower.
-- The numbers are from the Python prototype (`python-prototype/`). The Android app uses the same ideas, in Kotlin with OpenCV for Android.
 
 ## Known limits
 
-- **Urdu OCR works best on printed Naskh text.** Nastaliq (the curvy book style) and handwriting are not supported well by Tesseract. This is a limit of free offline OCR, not of the scanner.
-- Real-world Urdu pages are still messy; the small Urdu model is used in the app.
-- PDF export needs Android 10 or newer.
+- **Urdu OCR is best on printed Naskh.** Nastaliq and handwriting are weak, which is a known limit of free offline OCR.
+- PDF export needs **Android 10+**.
+- Tested on a Pixel 7 so far.
+- A desktop prototype of the pipeline, tested on 24 synthetic Urdu photos, gave **1% character error on hard Naskh pages, against 81% for raw OCR** (synthetic pages are cleaner than real paper).
 
 ## Tech stack
 
@@ -106,56 +105,22 @@ Page detection found the page in 24 / 24 photos.
 | App | Kotlin, Jetpack Compose (Material 3), minSdk 24 |
 | Camera | CameraX 1.4.1 |
 | Vision | OpenCV for Android 4.9.0 |
-| OCR | Tesseract (`tesseract4android` 4.9.0), `eng` + `urd` |
-| PDF | Android `PdfDocument` with a hidden text layer |
-| Prototype | Python 3.11, OpenCV, NumPy, pytesseract |
+| OCR | Tesseract via `tesseract4android` 4.9.0 (`eng` + `urd`) |
+| PDF | Android `PdfDocument` with an invisible text layer |
 
-## Project structure
+## Build
 
-```
-npc-scanner/
-├─ app/                          Android app
-│  └─ src/main/java/com/example/docscanner/
-│     ├─ MainActivity.kt         camera, review, crop screens
-│     ├─ CvScanner.kt            the whole OpenCV pipeline
-│     ├─ Ocr.kt                  Tesseract wrapper
-│     ├─ PdfMaker.kt             PDF with hidden text layer
-│     └─ Splash.kt, ui/theme/    splash and dark + yellow theme
-├─ python-prototype/             desktop version used to tune the pipeline
-├─ benchmark/                    fake photos, true text, scorer
-├─ docs/screenshots/
-└─ README.md
-```
+1. Open the project in Android Studio.
+2. Put `eng.traineddata` and `urd.traineddata` ([tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast)) in `app/src/main/assets/tessdata/`.
+3. Sync Gradle, connect a phone with USB debugging, press **Run**.
 
-## Build and run
+## Credits
 
-**Android app**
-1. Install Android Studio and open the project folder.
-2. Put `eng.traineddata` and `urd.traineddata` (from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast)) in `app/src/main/assets/tessdata/`.
-3. Sync Gradle, plug in a phone with USB debugging on, and press **Run**.
-
-**Python prototype**
-```bash
-cd python-prototype
-pip install -r requirements.txt
-python scanner.py photos --lang eng+urd --debug
-```
-You also need Tesseract installed with the language files.
-
-**Benchmark**
-```bash
-python eval_benchmark.py benchmark
-```
-
-## Roadmap
-
-- Better Urdu OCR (bigger model, or a different engine)
-- Port the diagnostic view (Harris corners, Laplacian of Gaussian) into the app
-- Auto capture when the page is steady
+[OpenCV](https://opencv.org), [Tesseract OCR](https://github.com/tesseract-ocr/tesseract), [tesseract4android](https://github.com/adaptech-cz/Tesseract4Android).
 
 ## Author
 
-**Zain ul Abideen**, BS Artificial Intelligence, PAF-IAST.
+**Zain ul Abideen**, BS Artificial Intelligence, PAF-IAST
 
 ## License
 
