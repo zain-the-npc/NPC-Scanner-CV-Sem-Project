@@ -15,18 +15,10 @@ For my **Computer Vision semester project** I wanted to solve a problem I actual
     <td align="center"><img src="docs/screenshots/camera.jpeg" width="190"><br><sub><b>Live detection</b></sub></td>
     <td align="center"><img src="docs/screenshots/review.jpeg" width="190"><br><sub><b>Review and looks</b></sub></td>
     <td align="center"><img src="docs/screenshots/crop.jpeg" width="190"><br><sub><b>Manual crop</b></sub></td>
-    <td align="center"><img src="docs/screenshots/saved.jpeg" width="190"><br><sub><b>Saved</b></sub></td>
   </tr>
 </table>
 
-## Before and after
 
-<table align="center">
-  <tr>
-    <td align="center"><img src="docs/screenshots/before.png" width="300"><br><sub><b>Photo: tilted, shadowed, cluttered desk</b></sub></td>
-    <td align="center"><img src="docs/screenshots/after.png" width="300"><br><sub><b>NPC Scanner output</b></sub></td>
-  </tr>
-</table>
 
 ## NPC Scanner vs CamScanner
 
