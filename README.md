@@ -12,10 +12,10 @@ For my **Computer Vision semester project** I wanted to solve a problem I actual
 
 <table align="center">
   <tr>
+    <td align="center"><img src="docs/screenshots/interface.jpeg" width="190"><br><sub><b>Manual crop</b></sub></td>
     <td align="center"><img src="docs/screenshots/camera.jpeg" width="190"><br><sub><b>Live detection</b></sub></td>
     <td align="center"><img src="docs/screenshots/review.jpeg" width="190"><br><sub><b>Review and looks</b></sub></td>
     <td align="center"><img src="docs/screenshots/crop.jpeg" width="190"><br><sub><b>Manual crop</b></sub></td>
-    <td align="center"><img src="docs/screenshots/interface.jpeg" width="190"><br><sub><b>Manual crop</b></sub></td>
   </tr>
 </table>
 
